@@ -10,7 +10,6 @@ import ast
 import re
 from dataclasses import dataclass
 
-
 _LANGUAGE_BY_SUFFIX = {".py": "python", ".java": "java"}
 
 @dataclass(frozen=True)

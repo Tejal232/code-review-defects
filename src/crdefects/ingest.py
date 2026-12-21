@@ -14,7 +14,6 @@ from pathlib import Path
 
 from crdefects.gitlog import CommitRecord, FileChange, FixPair
 
-
 FIX_KEYWORDS = re.compile(
     r"\b(fix|fixes|fixed|bug|bugfix|crash|regression|defect|repair|resolve[sd]?|error handling|null ?pointr?)\b",
     re.IGNORECASE,

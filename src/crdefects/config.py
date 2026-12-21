@@ -53,7 +53,7 @@ class Settings(BaseModel):
     }
 
     @classmethod
-    def from_env(cls, env: dict[str, str] | None = None) -> "Settings":
+    def from_env(cls, env: dict[str, str] | None = None) -> Settings:
         """Build from process env, falling back to a local .env file."""
         source = env if env is not None else dict(os.environ)
         if env is None:

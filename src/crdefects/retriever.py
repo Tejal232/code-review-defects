@@ -50,7 +50,7 @@ def reciprocal_rank_fusion(
     if len(rankings) != len(weights):
         raise ValueError("rankings and weights must have equal length")
     scores: defaultdict[str, float] = defaultdict(float)
-    for ranking, weight in zip(rankings, weights):
+    for ranking, weight in zip(rankings, weights, strict=False):
         for rank, doc_id in enumerate(ranking):
             scores[doc_id] += weight / (k_constant + rank + 1)
     return [doc_id for doc_id, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))]

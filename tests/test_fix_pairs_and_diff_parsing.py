@@ -1,6 +1,6 @@
 import json
 
-from crdefects.gitlog import CommitRecord, FileChange, FixPair, parse_fix_pairs, parse_numstat, pairs_to_json
+from crdefects.gitlog import CommitRecord, FileChange, FixPair, pairs_to_json, parse_fix_pairs, parse_numstat
 
 DIFF = """diff --git a/pkg/service.py b/pkg/service.py
 --- a/pkg/service.py

@@ -20,7 +20,6 @@ from crdefects.metrics import max_comments_within_budget
 from crdefects.model_localizer import Proposal, RetrievalLocalizer, ReviewCase
 from crdefects.retriever import ChunkRetriever, reciprocal_rank_fusion
 
-
 _SKIP_DIRS = {".git", "node_modules", "__pycache__", "build", "dist", "venv", ".venv", "target"}
 
 class ReviewRequest(BaseModel):

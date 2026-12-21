@@ -5,7 +5,7 @@ retrieval-only path must work everywhere. torch is guarded via importorskip.
 import pytest
 
 from crdefects.chunk import Chunk
-from crdefects.model_localizer import ReviewCase, RetrievalLocalizer
+from crdefects.model_localizer import RetrievalLocalizer, ReviewCase
 from crdefects.retriever import ChunkRetriever
 
 CHUNKS = [

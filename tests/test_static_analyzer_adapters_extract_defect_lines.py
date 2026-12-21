@@ -17,7 +17,8 @@ SPOTBUGS_XML = """<?xml version="1.0" encoding="UTF-8"?>
   <BugInstance type="NP_NULL_ON_SOME_PATH" priority="2" abbrev="NP" category="CORRECTNESS">
     <LongMessage>Possible null pointer dereference of order</LongMessage>
     <Class classname="com.acme.Order">
-      <SourceLine classname="com.acme.Order" start="1" end="90" sourcepath="com/acme/Order.java" sourcefile="Order.java"/>
+      <SourceLine classname="com.acme.Order" start="1" end="90"
+                  sourcepath="com/acme/Order.java" sourcefile="Order.java"/>
     </Class>
     <SourceLine classname="com.acme.Order" start="42" end="42"
                 sourcepath="com/acme/Order.java" sourcefile="Order.java" primary="true"/>
@@ -43,4 +44,4 @@ def test_spotbugs_adapter_prefers_primary_source_line_over_class_range():
 def test_command_builders_are_plain_arg_lists():
     assert build_pylint_command(["a.py"])[:2] == ["pylint", "--output-format=json2"]
     spotbugs = build_spotbugs_command(["lib.jar"], "target/classes")
-    assert "spotbugs" in spotbugs[0] and "target/classes" == spotbugs[-1]
+    assert "spotbugs" in spotbugs[0] and spotbugs[-1] == "target/classes"

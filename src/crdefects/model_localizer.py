@@ -14,7 +14,6 @@ from typing import Protocol
 from crdefects.chunk import Chunk
 from crdefects.retriever import ChunkRetriever
 
-
 try:  # torch is optional at import time; tests run without it
     import torch as _torch
 except ImportError:  # pragma: no cover
