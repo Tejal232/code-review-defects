@@ -1,0 +1,32 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+    command: uvicorn crdefects.serve:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ingest:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/data
+    profiles: ["batch"]
+    command: python -m crdefects.cli ingest --repos-file /data/repos.txt --out /data/artifacts/fix_pairs.json
+
+  evaluate:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/data
+    profiles: ["batch"]
+    # Weekly regression: scores a predictions JSON against the held-out fix-pair
+    # gold set and writes a report, including the contamination table.
+    command: python -m crdefects.cli eval --gold /data/artifacts/holdout_gold.json --pred /data/artifacts/predictions.json --report /data/artifacts/report.json

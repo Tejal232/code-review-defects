@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches / reports
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Local data: cloned repos, indexes, mined pairs (reproducible, never committed)
+data/repos/
+data/artifacts/
+*.sqlite
+*.faiss
+
+# Secrets and local config
+.env
+.env.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
