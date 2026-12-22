@@ -30,7 +30,7 @@ def evaluate_predictions(gold_path: str | Path, pred_path: str | Path, k: int = 
     return {
         f"top{k}_file_accuracy": top_k_file_accuracy(gold_files, ranked_files, k),
         f"precision@{k}_files": precision_at_k_files(gold_files, ranked_files, k),
-        f"line_hit_rate@{k}": line_hit_rate(gold_lines, ranked_lines, k=k),
+        f"line_hit_rate@{k}": line_hit_rate(gold_lines, ranked_files, ranked_lines, k=k),
         "n_cases": float(len(pairs)),
     }
 

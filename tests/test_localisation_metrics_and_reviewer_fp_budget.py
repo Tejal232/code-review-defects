@@ -27,14 +27,15 @@ def test_line_hit_requires_prediction_within_tolerance_of_gold_line():
     gold_lines = {"case1": {"src/a.py": {10}}}
     near = {"case1": {"src/a.py": [8]}}
     far = {"case1": {"src/a.py": [40]}}
-    assert line_hit_rate(gold_lines, near, k=3, tolerance=2) == 1.0
-    assert line_hit_rate(gold_lines, far, k=3, tolerance=2) == 0.0
-    assert line_hit_rate(gold_lines, near, k=3, tolerance=1) == 0.0
+    files = {"case1": ["src/a.py"]}
+    assert line_hit_rate(gold_lines, files, near, k=3, tolerance=2) == 1.0
+    assert line_hit_rate(gold_lines, files, far, k=3, tolerance=2) == 0.0
+    assert line_hit_rate(gold_lines, files, near, k=3, tolerance=1) == 0.0
 
 
 def test_line_hit_cannot_exceed_file_localisation_success():
     # prediction lives in a file that is not gold -> no line credit
-    assert line_hit_rate({"c": {"src/a.py": {1}}}, {"c": {"src/b.py": {1}}}, k=3) == 0.0
+    assert line_hit_rate({"c": {"src/a.py": {1}}}, {"c": ["src/b.py"]}, {"c": {"src/b.py": {1}}}, k=3) == 0.0
 
 
 def test_false_positive_budget_caps_comment_count_at_reviewer_tolerance():

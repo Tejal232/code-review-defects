@@ -41,25 +41,31 @@ def precision_at_k_files(
 
 def line_hit_rate(
     gold_lines: Mapping[str, Mapping[str, set[int]]],
+    ranked_files: Mapping[str, Sequence[str]],
     ranked_lines: Mapping[str, Mapping[str, Sequence[int]]],
     k: int = 5,
     tolerance: int = 2,
 ) -> float:
-    """Fraction of cases with a line-level hit in a correctly located file.
+    """Fraction of cases with a line-level hit in a file that was served in top-k.
 
     A hit means some predicted line (among the top-k predictions within that
     file) lies within ``tolerance`` lines of a gold line. File-level misses
     count as line-level misses: line accuracy is conditional on retrieval
-    being honest end to end.
+    being honest end to end, so a file the ranker never surfaced inside the
+    reviewer's top-k cannot earn line credit even when the locator happens to
+    be right.
     """
     case_ids = sorted(gold_lines.keys())
     if not case_ids:
         return 0.0
     hits = 0
     for case_id in case_ids:
+        served = set(ranked_files.get(case_id, [])[:k])
+        if not served:
+            continue
         for path, lines in ranked_lines.get(case_id, {}).items():
             gold = gold_lines[case_id].get(path)
-            if not gold:
+            if not gold or path not in served:
                 continue
             for predicted in list(lines)[:k]:
                 if any(abs(predicted - g) <= tolerance for g in gold):
