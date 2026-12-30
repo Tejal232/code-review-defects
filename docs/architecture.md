@@ -36,7 +36,7 @@ PR diff ──────> gitlog.changed_lines_from_unified ──────
 - `pipeline.review_diff`: diff -> `ReviewCase` -> localizer -> optional RRF fusion with static locations -> FP-budget gate -> `DefectProposal` list.
 - `metrics`: file Top-k accuracy, precision@k, conditional line hit rate with tolerance window, `max_comments_within_budget(precision, fp_budget)`.
 - `holdout`: `temporal_split` keyed on the **fix commit date** (the model may have seen the buggy code; it must not have seen knowledge that it got fixed), plus 5-gram Jaccard leak measurement per pair.
-- `serve.create_app(index_root)`: builds the index at startup from a mounted repo snapshot; endpoints `/healthz`, `/review`.
+- `serve.create_app(index_root)`: builds the index at startup from a mounted repo snapshot; endpoints `/healthz`, `/review`. `/review` caps proposals at `CRD_TOP_K_FILES` unless the request carries its own `top_k`, and `/healthz` echoes the cap the deployment is running.
 
 ## Scaling and extension points
 

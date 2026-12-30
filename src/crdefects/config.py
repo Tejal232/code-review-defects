@@ -8,6 +8,10 @@ from typing import ClassVar
 
 from pydantic import BaseModel, Field
 
+#: Proposals kept per PR when the caller does not ask for a number. `ReviewRequest.top_k`
+#: and `/review` both fall back to it, and `.env.example` documents CRD_TOP_K_FILES against it.
+DEFAULT_TOP_K_FILES = 5
+
 
 def parse_env_file(path: Path) -> dict[str, str]:
     """Parse a simple KEY=VALUE .env file. Blank lines and #comments ignored."""
@@ -32,7 +36,7 @@ class Settings(BaseModel):
         description="Fix commits on/after this ISO date are evaluation-only.",
     )
     fp_budget_per_pr: float = 1.0
-    top_k_files: int = 5
+    top_k_files: int = DEFAULT_TOP_K_FILES
     embed_model: str = "microsoft/codebert-base"
     device: str = "cpu"
     api_host: str = "0.0.0.0"

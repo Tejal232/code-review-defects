@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from crdefects.baselines import DefectLocation
 from crdefects.chunk import Chunk, chunk_python_source, language_for_path
+from crdefects.config import DEFAULT_TOP_K_FILES
 from crdefects.gitlog import changed_lines_from_unified
 from crdefects.metrics import max_comments_within_budget
 from crdefects.model_localizer import Proposal, RetrievalLocalizer, ReviewCase
@@ -25,11 +26,22 @@ _SKIP_DIRS = {".git", "node_modules", "__pycache__", "build", "dist", "venv", ".
 class ReviewRequest(BaseModel):
     repo: str
     diff: str = Field(description="Unified diff of the pull request under review.")
-    top_k: int = 5
+    top_k: int | None = Field(
+        None,
+        description="Proposals to keep. Omit to use the deployment's CRD_TOP_K_FILES.",
+    )
     precision_estimate: float | None = Field(
         None,
         description="Holdout precision of the active localizer; used to size the FP budget.",
     )
+
+    def resolve_top_k(self, configured: int) -> int:
+        """A caller-set number wins; otherwise the deployment setting is the cap.
+
+        The default lives here rather than in the field so an omitted `top_k` cannot
+        silently outrank `CRD_TOP_K_FILES`.
+        """
+        return self.top_k if self.top_k is not None else configured
 
 class DefectProposal(BaseModel):
     path: str
@@ -99,6 +111,7 @@ def review_diff(
     chunks_by_path: dict[str, Sequence[Chunk]],
     fp_budget_per_pr: float = 1.0,
     static_locations: Sequence[DefectLocation] | None = None,
+    top_k_files: int = DEFAULT_TOP_K_FILES,
 ) -> list[DefectProposal]:
     """Localise likely defects for one PR diff.
 
@@ -115,7 +128,8 @@ def review_diff(
         query_text=query_text_from_diff(request.diff),
     )
     localizer = RetrievalLocalizer(retriever, {k: list(v) for k, v in chunks_by_path.items()})
-    proposals = localizer.localize(case, request.top_k * 2)
+    top_k = request.resolve_top_k(top_k_files)
+    proposals = localizer.localize(case, top_k * 2)
 
     if static_locations:
         retrieval_files = [p.path for p in proposals]
@@ -126,7 +140,7 @@ def review_diff(
         extra = [p for p in proposals if p.path not in by_path]
         proposals = ordered + extra
 
-    proposals = gate_by_fp_budget(proposals, request.precision_estimate, fp_budget_per_pr)[: request.top_k]
+    proposals = gate_by_fp_budget(proposals, request.precision_estimate, fp_budget_per_pr)[:top_k]
     return [
         DefectProposal(
             path=p.path,

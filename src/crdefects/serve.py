@@ -33,6 +33,7 @@ def create_app(index_root: str | None = None, settings: Settings | None = None) 
             "indexed_chunks": len(retriever.chunks) if retriever is not None else 0,
             "model": "retrieval-bm25" if retriever is not None else "none",
             "fp_budget_per_pr": settings.fp_budget_per_pr,
+            "top_k_files": settings.top_k_files,
             "holdout_cutoff": settings.holdout_cutoff,
         }
 
@@ -47,6 +48,7 @@ def create_app(index_root: str | None = None, settings: Settings | None = None) 
             retriever,
             chunks_by_path,
             fp_budget_per_pr=settings.fp_budget_per_pr,
+            top_k_files=settings.top_k_files,
         )
 
     return app
